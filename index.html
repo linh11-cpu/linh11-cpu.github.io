@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Simple Alarm Clock portfolio</title>
+<meta name="claude:search" content="A student engineering portfolio for a Raspberry Pi Pico alarm clock, organized by course checkpoints: team and project, project plan, electronics and code, and final showcase. It shows photos of a laser-cut plywood enclosure with an LCD screen, hand-drawn and digital flowcharts, a wiring diagram, a test log and the MicroPython code. Similar to a maker project write-up or a capstone portfolio site.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=VT323&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15110d);--ink:light-dark(#1d1712,#f2eadf);--mute:light-dark(#6b5e51,#b9ab98);--ply:light-dark(#ecd8b2,#2a2018);--burn:light-dark(#6e4526,#d2a77c);--lcd:light-dark(#2337c6,#1c2b9a);--lcdt:#e3ebff;--btn:#ffc61a;--line:light-dark(#e6dccb,#3a2f25)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.05;margin:0 0 .5em}h2{font-size:clamp(30px,4.4vw,46px)}h3{font-size:21px;line-height:1.25}
+p{margin:0 0 1em;max-width:68ch}a{color:inherit}img{max-width:100%;height:auto;display:block}
+.band{padding-block:clamp(36px,5vw,72px);padding-inline:max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+figure{margin:0}figcaption{font-size:14px;color:var(--mute);margin-top:8px}
+.tag{display:inline-block;font-size:14px;font-weight:600;color:var(--burn);margin-bottom:10px}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:14px;color:var(--mute);font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+nav{display:flex;gap:6px 22px;align-items:center;flex-wrap:wrap;padding:12px max(5vw,16px);background:var(--bg);border-bottom:1px solid var(--line)}
+nav b{margin-right:auto;font-size:16px}nav .scroll{display:flex;gap:18px;font-size:15px}nav .scroll a{text-decoration:none;padding:10px 0}nav .scroll a:hover{color:var(--burn)}
+@media(min-width:900px){nav{position:sticky;top:0;z-index:5}}
+</style>
+<nav><b>Hang Lin · GE1501 portfolio</b><div class="scroll"><a href="#team">Team and project</a><a href="#plan">Project plan</a><a href="#code">Electronics and code</a><a href="#showcase">Final showcase</a></div></nav>
+
+<style>
+.hero{background:var(--ply)}.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(40px,6.4vw,72px);margin-bottom:18px}.hero p{font-size:18px}
+.lcd{display:inline-block;background:#111;padding:10px;border-radius:8px;margin-top:8px}
+.lcd div{background:var(--lcd);color:var(--lcdt);font:34px/1 VT323,monospace;padding:10px 16px;width:12ch;border-radius:3px;box-shadow:inset 0 0 0 2px #0006}
+.lcd span{display:block;white-space:pre}
+.hero figure img{border-radius:10px;box-shadow:0 18px 40px -18px #0008}
+@media(max-width:760px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band hero"><div class="wrap">
+<div>
+<span class="tag">GE1501 Cornerstone of Engineering 1 · Section 307 · Fall 2026</span>
+<h1>Simple Alarm Clock</h1>
+<p>A bedside alarm clock built on a Raspberry Pi Pico. It shows the time and weekday on an LCD, rings with a buzzer, and lets you snooze by holding a hand over the sensor on top.</p>
+<div class="lcd" aria-label="Live clock in the display style our code uses"><div><span id="l1">12:00 pm</span><span id="l2">Mon</span></div></div>
+<figcaption>The display format from our code, running live: the colon blinks every second.</figcaption>
+</div>
+<figure><img src="img/v2-front.jpg" alt="Finished laser-cut plywood alarm clock with a rectangular LCD window on the front, a sensor on top and a knob on the side"><figcaption>Figure 1: The finished second version of the enclosure.</figcaption></figure>
+</div></header>
+
+<style>
+.team{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:8px 0 28px}
+.team div{border:1px solid var(--line);border-radius:10px;padding:18px}.team div.me{background:var(--ply);border-color:transparent}
+.team b{display:block;font-size:19px}.team small{color:var(--mute);font-size:14px}
+dl{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr);gap:10px 20px;margin:0}dt{font-weight:600}dd{margin:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+@media(max-width:760px){.team,.two{grid-template-columns:minmax(0,1fr)}dl{grid-template-columns:minmax(0,1fr)}dt{margin-top:6px}}
+</style>
+<section class="band" id="team"><div class="wrap">
+<span class="tag">Checkpoint 0</span>
+<h2>Team and project</h2>
+<p>Our group is called <b>Cardboard Box Plus Pro Max Ultra Epic Duo Air Mini HD 8K</b>. Each of us owned one part of the electronics and was responsible for its development, programming and integration.</p>
+<div class="team">
+<div><b>Oliver</b><small>LCD screen and potentiometer (knob)</small></div>
+<div><b>Rajul</b><small>Buzzer and obstacle avoidance module</small></div>
+<div class="me"><b>Hang Lin (me)</b><small>Push button and LEDs</small></div>
+</div>
+<div class="two">
+<div>
+<h3>The problem it solves</h3>
+<p>People have a hard time waking up in the morning on their own.</p>
+<p>Our solution is a bedside alarm clock that displays the time on an LCD. The alarm sound comes from a buzzer, and a snooze function uses the obstacle avoidance module. A button and a knob are used to set the time and date and to configure the alarms.</p>
+</div>
+<dl>
+<dt>Purpose</dt><dd>Help people wake up and be on time.</dd>
+<dt>Target users</dt><dd>Teachers, students, and anyone who gets up early and needs to be on time.</dd>
+<dt>Functionality</dt><dd>Displays the time and plays a sound at a set time to wake someone up.</dd>
+<dt>Features</dt><dd>Day of the week, and a snooze that uses the obstacle avoidance module. LEDs were planned as well.</dd>
+</dl>
+</div>
+</div></section>
+
+<style>
+.planband{background:var(--ply)}
+.ideas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:8px 0 32px}
+.ideas div{background:var(--bg);border-radius:10px;padding:18px}.ideas p{font-size:15.5px;margin:0}
+.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:8px 0 32px;padding:0;list-style:none}
+.steps li{background:var(--bg);border-radius:10px;padding:14px;border-top:4px solid var(--burn)}.steps li:last-child{border-top-color:var(--btn)}
+.steps b{display:block;font-size:15px;color:var(--burn)}.steps span{font-size:15px}
+.planband table{background:var(--bg);border-radius:10px;overflow:hidden}
+@media(max-width:900px){.steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.ideas{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band planband" id="plan"><div class="wrap">
+<span class="tag">Checkpoint 1</span>
+<h2>Project plan</h2>
+<h3>Three design ideas</h3>
+<div class="ideas">
+<div><h3>Oliver</h3><p>A simple box with cutouts on top for the buttons and other inputs, and a cutout for the LCD. The user sets the time when it is plugged in; it shows the current time by default, and the buttons open a settings menu for alarms, time and weekday.</p></div>
+<div><h3>Rajul</h3><p>Buttons set the time on the LCD. When the alarm goes off, LEDs flash and the buzzer sounds. Covering the device with a hand resets the clock.</p></div>
+<div><h3>Hang Lin (my idea)</h3><p>Two buttons set the time: one moves the time shown on the screen forward by 15 minutes, the other moves it back. A buzzer makes noise and an LED gives light to help people wake up.</p></div>
+</div>
+<p>We designed the final version together during class time and decided on the features and their placement as a team. It combines a knob-and-button menu, the buzzer, and a snooze you trigger by covering the sensor.</p>
+<h3>Components and owners</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Component</th><th>Qty</th><th>Purpose</th><th>Owner</th></tr></thead>
+<tbody>
+<tr><td>LCD display (16×2, I2C)</td><td>1</td><td>Shows the time, weekday, alarms and menus</td><td>Oliver</td></tr>
+<tr><td>Potentiometer (knob)</td><td>1</td><td>Scrolls through menus and picks numbers</td><td>Oliver</td></tr>
+<tr><td>Buzzer + S8050 transistor</td><td>1</td><td>Makes the alarm sound</td><td>Rajul</td></tr>
+<tr><td>Obstacle avoidance module</td><td>1</td><td>Detects a hand for the snooze feature</td><td>Rajul</td></tr>
+<tr><td>Push button</td><td>1</td><td>Confirms choices and stops the alarm</td><td>Hang Lin</td></tr>
+<tr><td>LEDs</td><td>—</td><td>Planned as extra visual output</td><td>Hang Lin</td></tr>
+</tbody></table></div>
+<h3 style="margin-top:32px">Timeline</h3>
+<ol class="steps">
+<li><b>Nov 19</b><span>Hand-drawn flowchart and enclosure sketch</span></li>
+<li><b>Dec 1–2</b><span>Knob, button, LCD and buzzer working on the breadboard</span></li>
+<li><b>Dec 3</b><span>Alarms working; enclosure design started</span></li>
+<li><b>Dec 5</b><span>First laser-cut enclosure assembled</span></li>
+<li><b>Dec 8</b><span>Second version of the enclosure</span></li>
+<li><b>Dec 10</b><span>Finished clock</span></li>
+</ol>
+<div class="two">
+<figure><img src="img/flow-hand.jpg" alt="Hand-drawn flowchart: set time, check buttons, show time, check alarm time, sound alarm, check sensor for snooze"><figcaption>Figure 2: Our hand-drawn flowchart of the program.</figcaption></figure>
+<figure><img src="img/sketch.jpg" alt="Hand-drawn sketch of a dome-shaped alarm clock showing 12:00 PM Monday on the screen, with buttons on top and front and side views"><figcaption>Figure 3: Rough sketch of the enclosure, with the Pico connector out the back.</figcaption></figure>
+</div>
+</div></section>
+
+<style>
+.pins td:nth-child(2){white-space:nowrap;font-weight:600}
+.mine{background:var(--lcd);color:var(--lcdt);border-radius:14px;padding:clamp(20px,3vw,32px);margin:36px 0}
+.mine h3{color:#fff}.mine p{max-width:75ch}.mine pre{background:#0d1650;color:var(--lcdt);border-radius:8px;padding:14px;font-size:14px;line-height:1.5}
+.mine ul{margin:0 0 1em;padding-left:1.2em;max-width:75ch}
+details{border:1px solid var(--line);border-radius:10px;margin-top:12px}summary{cursor:pointer;padding:14px 16px;font-weight:600;min-height:44px}
+details pre{margin:0;padding:16px;font-size:13.5px;line-height:1.5;background:light-dark(#f7f1e6,#1f1913);border-top:1px solid var(--line)}
+.copy{font:600 14px Archivo,sans-serif;margin:0 16px 12px;padding:10px 14px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.copy:focus-visible{outline:3px solid var(--btn)}
+</style>
+<section class="band" id="code"><div class="wrap">
+<span class="tag">Checkpoint 2</span>
+<h2>Electronics and code</h2>
+<div class="two">
+<figure><img src="img/wiring.png" alt="Wiring diagram of the Raspberry Pi Pico connected to an LCD screen, push button, obstacle avoidance module, potentiometer and a buzzer driven by an S8050 transistor"><figcaption>Figure 4: Wiring diagram (made in Wokwi).</figcaption></figure>
+<div>
+<h3>Pin connections</h3>
+<div class="scroll"><table class="pins">
+<thead><tr><th>Part</th><th>Pico pin</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td>LCD (I2C)</td><td>GP0, GP1</td><td>SDA on GP0, SCL on GP1</td></tr>
+<tr><td>Push button</td><td>GP2</td><td>Internal pull-up; other leg to GND</td></tr>
+<tr><td>Obstacle sensor</td><td>GP3</td><td>Reads 0 when a hand blocks it</td></tr>
+<tr><td>Buzzer</td><td>GP15</td><td>PWM tone, switched by the S8050 transistor</td></tr>
+<tr><td>Potentiometer</td><td>GP28</td><td>Analog input (ADC)</td></tr>
+</tbody></table></div>
+</div>
+</div>
+
+<div class="two" style="margin-top:32px">
+<div>
+<h3>How the program works</h3>
+<p>At start-up the user sets the weekday and time with the knob and button. The Pico then keeps time from its internal millisecond timer.</p>
+<p>Turning the knob to the left shows the clock; turning it right opens the settings: change alarms, change time, change the display style, or change the snooze length. Inside a menu, the knob scrolls and the button picks.</p>
+<p>Each alarm has a time and the days of the week it rings. When an alarm is due, the buzzer beeps for up to 60 seconds. Pressing the button stops it; blocking the sensor snoozes it for the chosen number of minutes.</p>
+</div>
+<figure><img src="img/flow-final.png" alt="Final flowchart: update time, check alarm or snooze, sound the alarm, check button or sensor, knob position chooses clock display or settings menu with add, edit and remove alarm"><figcaption>Figure 5: Final flowchart of the program (draw.io).</figcaption></figure>
+</div>
+
+<div class="mine">
+<h3>My component: the push button</h3>
+<p>The button confirms every choice on the clock: picking a menu option, setting each number of the time or an alarm, and stopping a ringing alarm.</p>
+<ul>
+<li>It is wired to GP2 with the Pico's internal pull-up resistor, so it reads 1 normally and 0 while pressed.</li>
+<li>The code waits until the button is released and then pauses 50 ms, so one press counts as exactly one click and switch bounce is ignored.</li>
+<li>LEDs were part of my original design idea; they are not part of the final wiring.</li>
+</ul>
+<pre><code>def button_press():
+    # True if the button is pressed. Waits for release so one press = one click.
+    if button.value() == 0:              # 0 = pressed (pull-up wiring)
+        while button.value() == 0:
+            time.sleep(.01)
+        time.sleep(.05)                   # ignore switch bounce on release
+        return True
+    return False</code></pre>
+<p style="margin:0">Testing note: on Dec 3 we soldered wires to the push button and it stopped working completely. The fix was to solder a new button using the proper pins.</p>
+</div>
+
+<h3>Coding and testing log</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Date</th><th>What was tested</th><th>Condition</th><th>Expected</th><th>Actual</th><th>Next step</th></tr></thead>
+<tbody>
+<tr><td>Dec 1</td><td>Knob, button, LCD and buzzer</td><td>On the breadboard</td><td>Code can read and control every part</td><td>All parts work and respond</td><td>Continue implementation</td></tr>
+<tr><td>Dec 2</td><td>Knob controlling menus and setting numbers, shown on the LCD</td><td>On the breadboard</td><td>Code takes input from the knob and shows the correct numbers</td><td>Works as expected</td><td>Continue coding</td></tr>
+<tr><td>Dec 3</td><td>Bug fixes and alarms</td><td>On the breadboard</td><td>Alarms go off at the expected time</td><td>Alarms go off at the expected time</td><td>Design and build the enclosure</td></tr>
+<tr><td>Dec 3</td><td>Soldered push button</td><td>Wires soldered to the button</td><td>Button works like before</td><td>Did not work at all</td><td>Solder a new button with the proper pins</td></tr>
+</tbody></table></div>
+
+<div class="two" style="margin-top:32px">
+<div>
+<h3>Code</h3>
+<p>The program is written in MicroPython and split into two files: <code>main.py</code> runs the clock, menus and alarms, and <code>lcd.py</code> drives the 16×2 LCD through its I2C backpack.</p>
+<details><summary>main.py</summary><button class="copy" data-for="c-main" type="button">Copy code</button><pre><code id="c-main">from machine import Pin, PWM, ADC
+import time
+from lcd import lcd_start, lcd_print   # LCD code lives in lcd.py
+
+potentiometer = ADC(28)
+POT_MIN, POT_MAX = 1600, 65000   # usable knob range; print(potentiometer.read_u16()) at each end to tune
+buzzer = Pin(15, Pin.OUT, value=0)
+button = Pin(2, Pin.IN, Pin.PULL_UP)   # other leg of button goes to GND; reads 0 when pressed
+handsensor = Pin(3, Pin.IN)
+
+SEC_IN_DAY = 86400             # seconds in a day
+SEC_IN_WEEK = 7 * SEC_IN_DAY   # seconds in a week. 604800, but use the day length in case.
+WEEKDAYS = [&quot;Mon&quot;, &quot;Tue&quot;, &quot;Wed&quot;, &quot;Thu&quot;, &quot;Fri&quot;, &quot;Sat&quot;, &quot;Sun&quot;]
+SETTINGS = [&quot;Change alarms&quot;, &quot;Change time&quot;, &quot;Change style&quot;, &quot;Change snooze&quot;]
+
+# Each alarm is [time, days]:
+#   time = seconds after midnight (7:30 -&gt; 7*3600 + 30*60)
+#   days = a list of seven True/False values, Monday first
+#   one is already included, at 0:01 AM every day
+ALARMS = [[60,[True,True,True,True,True,True,True]]]
+
+
+# ------------------------------------------------------------ BASIC TOOLS
+
+def button_press():
+    # True if the button is pressed. Waits for release so one press = one click.
+    if button.value() == 0:              # 0 = pressed (pull-up wiring)
+        while button.value() == 0:
+            time.sleep(.01)
+        time.sleep(.05)                   # ignore switch bounce on release
+        return True
+    return False
+
+def show(top, bottom=&quot;&quot; , wait=0.): #bottom is set to nothing and top isnt so that we can tell it do display nothing rather throw an error
+    # Write both LCD rows at once, then optionally pause so it can be read
+    lcd_print(top, 1)
+    lcd_print(bottom, 2)
+    time.sleep(wait)
+
+def knob_index(n):
+    # Knob position -&gt; 0..n-1. A real pot never quite reaches 0 or 65535,
+    # so ignore the last bit at each end (POT_MIN/POT_MAX) so every option is reachable.
+    raw = potentiometer.read_u16()
+    i = (raw - POT_MIN) * n // (POT_MAX - POT_MIN)
+    return max(0, min(n - 1, i))   # clamp into range
+
+def pick_from_list(prompt, options):
+    # The knob + button function. Every menu and number picker uses this.
+    # Row 1 = prompt, row 2 = &quot;&gt; option&quot;. Knob scrolls, button picks.
+    while True:
+        i = knob_index(len(options))   # split the knob evenly between number of options
+        show(prompt, &quot;&gt; &quot; + options[i])
+        if button_press():
+            return i # Returns the number of the option picked in the list (0 being the first)
+        time.sleep(.1)
+
+
+# ------------------------------------------------------------ TIME
+
+def clock_text(secs, style=1):
+    # Seconds after midnight -&gt; text, in one of 4 styles:
+    #   0 = 23:57:31   1 = 23:57   2 = 11:57:31 pm   3 = 11:57 pm   4 = 86268
+    h, m, s = secs // 3600, secs // 60 % 60, secs % 60
+    hour = (h - 1) % 12 + 1 if style &gt;= 2 else h   # 12-hour styles: 0 -&gt; 12, 13 -&gt; 1
+    colon = &quot; &quot; if style % 2 and s % 2 else &quot;:&quot;    # no-seconds styles blink the colon
+    text = f&quot;{hour}{colon}{m:02d}&quot;
+    if style % 2 == 0:
+        text += f&quot;:{s:02d}&quot;                        # styles 0 and 2 show seconds
+    if style &gt;= 2:
+        text += &quot; am&quot; if h &lt; 12 else &quot; pm&quot;
+    if style == 4:
+        text = str(secs)
+    return text
+
+def pick_time(prompt, seconds=False): # seconds = False is so that when setting the alarm, the user isn&#x27;t asked for the exact second for the alarm
+    # Pick hour, then minute (then second). Row 2 shows the time as you build it.
+    # Returns seconds after midnight.
+    marker = &quot;&quot; if not seconds else &quot;:SS&quot;
+    h = pick_from_list(prompt, [f&quot;{i}:MM{marker}&quot;      for i in range(24)])
+    m = pick_from_list(prompt, [f&quot;{h}:{i:02d}{marker}&quot; for i in range(60)])
+    s = pick_from_list(prompt, [f&quot;{h}:{m:02d}:{i:02d}&quot;                       for i in range(60)]) if seconds else 0
+    return h * 3600 + m * 60 + s
+
+def set_clock():
+    # Returns (seconds since Monday at 0:00, up to 604800 and the pico&#x27;s stopwatch/clock reading at that moment).
+    # Keeping the weekday inside the same number means one number = day + time.
+    day = pick_from_list(&quot;Set weekday&quot;, WEEKDAYS)
+    return day * SEC_IN_DAY + pick_time(&quot;Set the time&quot;, seconds=True), time.ticks_ms()
+
+
+# ------------------------------------------------------------ ALARMS
+
+def days_text(days):
+    # formats the list of days [True, True, True, True, True, False, False] -&gt; &quot;MTWTF--&quot;
+    return &quot;&quot;.join(letter if on else &quot;-&quot; for letter, on in zip(&quot;MTWTFSS&quot;, days))
+
+def alarm_text(alarm):
+    # [27000, days] -&gt; &quot;7:30 MTWTF--&quot;
+    return clock_text(alarm[0]) + &quot; &quot; + days_text(alarm[1])
+
+def pick_days(days):
+    # Scroll Mon..Sun + Save. Press on a day to flip it ON/off, press Save to finish.
+    days = list(days)   # work on a copy until saved
+    while True:
+        options = [d + (&quot;: ON&quot; if on else &quot;: off&quot;) for d, on in zip(WEEKDAYS, days)] + [&quot;Save&quot;]
+        i = pick_from_list(&quot;Days: &quot; + days_text(days), options)
+        if i == 7:
+            return days
+        days[i] = not days[i]
+
+def alarm_menu():
+    while True:
+        option = pick_from_list(f&quot;{len(ALARMS)} alarms set&quot;, [&quot;Add alarm&quot;, &quot;Edit alarm&quot;, &quot;Remove alarm&quot;, &quot;Go back&quot;])
+        # shows something like &quot;2 alarms set&quot;
+        if option == 0:                                   # Add (starts with every day off)
+            ALARMS.append([pick_time(&quot;Set alarm time&quot;), pick_days([False] * 7)])
+            show(&quot;Alarm added:&quot;, alarm_text(ALARMS[-1]), 1.5)
+        elif option == 3:                                 # Go back
+            return
+        elif not ALARMS:                                # Edit/Remove with nothing to pick
+            show(&quot;0 alarms set&quot;, &quot;No alarms yet&quot;, 1.5)
+        else:                                           # Edit or Remove: pick one first
+            n = pick_from_list(&quot;Edit which?&quot; if option == 1 else &quot;Remove which?&quot;,
+                       [alarm_text(a) for a in ALARMS] + [&quot;Cancel&quot;])
+            if n == len(ALARMS):                        # &quot;Cancel&quot; is the last option
+                continue
+            alarm = ALARMS[n]
+            if option == 1: # edit. goes through what it could edit, then returns you back to the alarms menu
+                what = pick_from_list(&quot;Change what?&quot;, [&quot;Alarm&#x27;s time&quot;, &quot;Days it rings&quot;, &quot;Cancel&quot;])
+                if what == 0:
+                    alarm[0] = pick_time(&quot;Alarm time&quot;)
+                elif what == 1:
+                    alarm[1] = pick_days(alarm[1])
+                if what != 2:
+                    show(&quot;Alarm saved:&quot;, alarm_text(alarm), 1.5)
+            # otherwise, it is option 2, delete. prompts a list of two options, yes or no. 
+            elif pick_from_list(&quot;Delete &quot; + clock_text(alarm[0]) + &quot;?&quot;, [&quot;No&quot;, &quot;Yes&quot;]) == 1:
+                ALARMS.pop(n)                           # &quot;No&quot; is first so a stray press is safe
+                show(&quot;Alarm deleted&quot;, &quot;&quot;, 1.5)
+
+def ring_alarm():
+    # Beep 1/4 s on, 1/4 s off until the button is pressed, the sensor is blocked, or 60 s pass.
+    # PWM makes a tone, so this works with a passive OR an active buzzer.
+    # Returns True if the user snoozed (blocked the sensor), False otherwise.
+    pwm = PWM(buzzer)
+    pwm.freq(1000)
+    show(&quot;ALARM&quot;, &quot;Button to stop&quot;)
+    start = time.ticks_ms()
+    snoozed = False
+    while time.ticks_diff(time.ticks_ms(), start) &lt; 60000:
+        beeping = time.ticks_diff(time.ticks_ms(), start) // 250 % 2 == 0
+        pwm.duty_u16(32768 if beeping else 0)
+        if button_press():                  # button = alarm off
+            break
+        if handsensor.value() == 0:         # sensor blocked (reads 0) = snooze
+            snoozed = True
+            break
+        time.sleep(.02)
+    pwm.deinit()
+    buzzer.init(Pin.OUT, value=0)           # leave the buzzer pin off
+    if snoozed:
+        show(&quot;Snoozing&quot;, f&quot;for {snooze_length} minutes&quot;, 5)
+    return snoozed
+
+def now_week_sec():
+    # Seconds since Monday 0:00 right now: the time the user set + time passed since,
+    # wrapped around at the end of the week.
+    return (start_week_secs + time.ticks_diff(time.ticks_ms(), start_ms) // 1000) % SEC_IN_WEEK
+
+
+# ------------------------------------------------------------ MAIN PROGRAM
+
+lcd_start()
+start_week_secs, start_ms = set_clock() # seconds passed in the WHOLE WEEK set by the user; this doesn&#x27;t change, and the pico&#x27;s internal clock 
+style = 0 # set the default style
+last_rang = -1      # which minute last rang, so each alarm rings only once
+snooze_at = None    # ticks_ms() time a snooze should ring again (None = no snooze waiting)
+snooze_length = 5   # how many minutes a snooze lasts
+CLOCK_ZONE = 12000                                  # knob below this shows the clock
+
+while True:
+    # how many seconds into the week we are (see now_week_sec above)
+    week_sec = now_week_sec()
+    print(potentiometer.read_u16())
+    # calculates both the weekday and seconds passed within the day using a built-in python function
+    weekday, day_sec = divmod(week_sec, SEC_IN_DAY)
+    print(WEEKDAYS[weekday], clock_text(day_sec, 0), week_sec, weekday, day_sec)
+
+    # Matching the minute (not the second) means it still rings if you were in a menu.
+    # if the current minute of the week (week_sec//60) is not what last triggered the alarm
+    # AND if any of the alarms in the list match, set this alarm to the one that just went off, and ring it.
+    #      --&gt; the alarm&#x27;s time matches today&#x27;s time AND if today is in the list of days the alarm goes off 
+    #      --&gt; OR a snooze is waiting for this minute
+    alarm_due = any(alarm_secs//60 == day_sec//60 and alarm_days[weekday] for alarm_secs, alarm_days in ALARMS)
+    # snooze is timed in ms from the moment it was snoozed, so it ignores last_rang (0 min = ring right away)
+    snooze_due = snooze_at is not None and time.ticks_diff(time.ticks_ms(), snooze_at) &gt;= 0
+    if (alarm_due and week_sec // 60 != last_rang) or snooze_due:
+        last_rang = week_sec // 60          # so the same alarm minute doesn&#x27;t ring again
+        snooze_at = None                    # this ring uses up any waiting snooze
+        print(f&quot;wake up!&quot;)
+        if ring_alarm():
+            # snoozed: ring again snooze_length minutes from the moment the snooze message ends
+            snooze_at = time.ticks_add(time.ticks_ms(), snooze_length * 60000)
+
+    knob = potentiometer.read_u16()
+    if knob &lt; CLOCK_ZONE:                               # left part of the knob: the clock
+        show(clock_text(day_sec, style), WEEKDAYS[weekday])
+    else:                                               # rest of the knob: settings, split evenly
+        i = (knob - CLOCK_ZONE) * len(SETTINGS) // (POT_MAX - CLOCK_ZONE)
+        i = min(i, len(SETTINGS) - 1)
+        show(&quot;SETTINGS&quot;, SETTINGS[i])
+        if button_press():
+            if i == 0: # change alarms
+                alarm_menu()
+            elif i == 1: # change time
+                start_week_secs, start_ms = set_clock()
+            elif i == 2: # change display style
+                style = pick_from_list(&quot;Clock style&quot;, [clock_text(86268, n) for n in range(5)])
+            elif i == 3: # change snooze
+                snooze_length = pick_from_list(f&quot;Snooze length&quot;, [f&quot;{i} min&quot; for i in range(31)])
+    time.sleep(.1)
+</code></pre></details>
+<details><summary>lcd.py</summary><button class="copy" data-for="c-lcd" type="button">Copy code</button><pre><code id="c-lcd"># lcd.py -- helper functions for the 16x2 LCD with an I2C backpack
+# Use it from main.py with:  from lcd import command, lcd_start, lcd_print, lcd_custom_char
+
+from machine import Pin, I2C
+import time
+
+i2c = I2C(0, sda=Pin(0), scl=Pin(1), freq=100000)
+
+# Scan the I2C bus to find the LCD&#x27;s address
+devices = i2c.scan()
+print(&quot;I2C devices found:&quot;, [hex(d) for d in devices])
+ADDR = devices[0]
+
+BACKLIGHT = 0x08
+ENABLE = 0x04
+
+def write4(bits):
+    i2c.writeto(ADDR, bytes([bits | BACKLIGHT | ENABLE]))
+    time.sleep_us(1)
+    i2c.writeto(ADDR, bytes([bits | BACKLIGHT]))
+    time.sleep_us(50)
+
+def send(byte, mode):
+    write4((byte &amp; 0xF0) | mode)
+    write4(((byte &lt;&lt; 4) &amp; 0xF0) | mode)
+
+def command(c):
+    send(c, 0)
+    time.sleep_ms(2)
+
+def lcd_start():
+    time.sleep_ms(50)
+    for i in range(3):
+        write4(0x30)
+        time.sleep_ms(5)
+    write4(0x20)        # 4-bit mode
+    command(0x28)       # 2 rows, 5x8 dots
+    command(0x0C)       # display on, cursor off
+    command(0x06)       # move right after each character
+    command(0x01)       # clear the screen
+
+def lcd_print(text, row):
+    if row == 1:
+        command(0x80)   # start of row 1
+    else:
+        command(0xC0)   # start of row 2
+    text = (text + &quot; &quot; * 18)[:18]   # pad with spaces, then cut to exactly 16 so old characters get erased
+    for ch in text:
+        send(ord(ch), 1)
+</code></pre></details>
+</div>
+<figure><img src="img/breadboard.jpg" alt="Raspberry Pi Pico on a breadboard with a buzzer and jumper wires, next to laser-cut plywood panels"><figcaption>Figure 6: Testing the electronics on the breadboard before moving them into the enclosure.</figcaption></figure>
+</div>
+</div></section>
+
+<style>
+.show{background:var(--ply)}
+.cad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:16px;align-items:start}
+.cad figure,.models figure{background:#fff;border-radius:10px;padding:14px}.cad figcaption,.models figcaption{color:#5b5046}
+.models{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:36px}.models img{margin:0 auto;max-height:340px;width:auto}
+.gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.gal img{border-radius:10px;width:100%;aspect-ratio:4/3;object-fit:cover}
+@media(max-width:760px){.cad,.models,.gal{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band show" id="showcase"><div class="wrap">
+<span class="tag">Final showcase</span>
+<h2>Finished project</h2>
+<h3>Enclosure design</h3>
+<p>Each of us drew an enclosure design for laser cutting, with finger joints and cutouts for the LCD, button, knob and sensor. Oliver also modeled the housing in 3D.</p>
+<div class="cad">
+<figure><img src="cad/oliver-box.svg" alt="Laser-cut layout: six finger-jointed panels with cutouts"><figcaption>Figure 7: Oliver's laser-cut box layout.</figcaption></figure>
+<figure><img src="cad/hang-design.svg" alt="Laser-cut layout of finger-jointed panels"><figcaption>Figure 8: My enclosure design.</figcaption></figure>
+<figure><img src="cad/rajul-design.svg" alt="Laser-cut layout of finger-jointed panels"><figcaption>Figure 9: Rajul's enclosure design.</figcaption></figure>
+</div>
+<div class="models">
+<figure><img src="img/model-1.png" alt="3D model of the slanted housing with the LCD window and sensor holes"><figcaption>Figure 10: Oliver's 3D model of the housing.</figcaption></figure>
+<figure><img src="img/model-2.png" alt="Cutaway 3D model showing the Pico and LCD inside the housing"><figcaption>Figure 11: Cutaway view with the electronics inside.</figcaption></figure>
+</div>
+<div class="two" style="margin-bottom:36px">
+<figure><img src="img/build.jpg" alt="Workbench with the electronics installed in an open plywood box, spare laser-cut panels, a digital caliper, a glue gun and a hammer"><figcaption>Figure 12: Electronics installed in the laser-cut enclosure (Dec 8).</figcaption></figure>
+<div>
+<h3>Two versions</h3>
+<p>The first version (Dec 5) was a rectangular box with the button and sensor on top, held together with tape at the corners. The second version (Dec 8) has a slanted shape, with the knob on one end, the button and cable port on the other end, and the snooze sensor on top.</p>
+<figure><img src="img/v1.jpg" alt="First version: rectangular plywood box with an LCD on the front, a yellow button and a sensor on top, and tape on the corners"><figcaption>Figure 13: The first version of the enclosure.</figcaption></figure>
+</div>
+</div>
+<h3>The working clock</h3>
+<div class="gal">
+<figure><img src="img/final.jpg" alt="Finished alarm clock with its blue LCD lit, a yellow button on the side and the sensor on top"><figcaption>Figure 14: The finished clock with the LCD on (Dec 10).</figcaption></figure>
+<figure><img src="img/v2-button.jpg" alt="Second version seen from the end, with the yellow button and the cable port"><figcaption>Figure 15: Button and cable port on the end panel.</figcaption></figure>
+<figure><img src="img/v2-knob.jpg" alt="Second version seen from the other end, with the knob"><figcaption>Figure 16: The knob on the side and the snooze sensor on top.</figcaption></figure>
+</div>
+<div style="margin-top:36px">
+<h3>What I learned</h3>
+<p>We built two versions of the enclosure. Next time, we should measure the components and double-check their sizes before laser cutting.</p>
+</div>
+</div></section>
+
+<style>
+footer{padding:28px max(5vw,16px);font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
+</style>
+<footer><div class="wrap">Hang Lin · GE1501 Cornerstone of Engineering 1, Section 307 · Northeastern University Oakland · Fall 2026</div></footer>
+
+<script>
+{
+  const days=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  const l1=document.getElementById("l1"),l2=document.getElementById("l2");
+  const tick=()=>{const d=new Date(),h=d.getHours(),m=d.getMinutes(),s=d.getSeconds();
+    const colon=s%2?" ":":";l1.textContent=((h+11)%12+1)+colon+String(m).padStart(2,"0")+(h<12?" am":" pm");l2.textContent=days[d.getDay()];};
+  tick();setInterval(tick,500);
+  for(const b of document.querySelectorAll(".copy")){
+    b.addEventListener("click",async()=>{const t=document.getElementById(b.dataset.for).textContent;
+      try{await navigator.clipboard.writeText(t);b.textContent="Copied";}catch(e){b.textContent="Select the code to copy";}
+      setTimeout(()=>{b.textContent="Copy code";},2000);});
+  }
+}
+</script>
+</body>
+</html>
